@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>駄菓子屋経営ゲームDX</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    padding:12px;
+    font-family:sans-serif;
+    background:#f5f7fa;
+}
+
+h1{
+    text-align:center;
+    color:#ff6b00;
+    margin-bottom:10px;
+}
+
+.card{
+    background:#fff;
+    border-radius:12px;
+    padding:12px;
+    margin-bottom:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+
+.status-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:8px;
+}
+
+.status-box{
+    background:#fff7e8;
+    padding:10px;
+    border-radius:10px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.product-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:10px;
+}
+
+.product{
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:10px;
+}
+
+button{
+    width:100%;
+    border:none;
+    background:#ff9800;
+    color:white;
+    padding:10px;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:5px;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+.shopBtn{
+    background:#4caf50;
+    font-size:18px;
+}
+
+.log{
+    height:250px;
+    overflow-y:auto;
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:10px;
+    background:#fafafa;
+}
+
+@media(max-width:600px){
+
+.status-grid{
+    grid-template-columns:1fr 1fr;
+}
+
+.log{
+    height:220px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<h1>🍭 駄菓子屋経営ゲームDX 🍭</h1>
+
+<div class="card">
+<div class="status-grid">
+<div class="status-box">💰<br><span id="money">10000</span>円</div>
+<div class="status-box">📈利益<br><span id="profit">0</span>円</div>
+<div class="status-box">⭐レベル<br><span id="level">1</span></div>
+<div class="status-box">📅日数<br><span id="day">1</span>/30</div>
+</div>
+</div>
+
+<div class="card">
+<h2>商品仕入れ</h2>
+<div id="products" class="product-grid"></div>
+</div>
+
+<div class="card">
+<button class="shopBtn" onclick="openShop()">🏪 本日の営業開始</button>
+</div>
+
+<div class="card">
+<h2>経営記録</h2>
+<div id="log" class="log"></div>
+</div>
+
+<script>
+
+let money=10000;
+let profit=0;
+let day=1;
+let level=1;
+
+const products=[
+
+{name:"うまい棒",cost:10,price:20,stock:0},
+{name:"チョコ",cost:30,price:50,stock:0},
+{name:"ジュース",cost:80,price:120,stock:0},
+{name:"ガム",cost:15,price:30,stock:0},
+{name:"ラムネ",cost:20,price:40,stock:0},
+{name:"キャラメル",cost:25,price:45,stock:0},
+{name:"グミ",cost:35,price:60,stock:0},
+{name:"クッキー",cost:50,price:80,stock:0},
+{name:"ポテトチップス",cost:70,price:110,stock:0},
+{name:"アイス",cost:90,price:150,stock:0},
+
+{name:"せんべい",cost:40,price:70,stock:0},
+{name:"チョコバー",cost:45,price:75,stock:0},
+{name:"ドーナツ",cost:60,price:100,stock:0},
+{name:"プリン",cost:65,price:110,stock:0},
+{name:"ゼリー",cost:30,price:55,stock:0},
+{name:"コーラ",cost:85,price:140,stock:0},
+{name:"メロンソーダ",cost:90,price:150,stock:0},
+{name:"おにぎり",cost:100,price:180,stock:0}
+
+];
+
+function renderProducts(){
+
+const area=document.getElementById("products");
+
+area.innerHTML="";
+
+products.forEach((item,index)=>{
+
+area.innerHTML+=`
+<div class="product">
+<b>${item.name}</b><br>
+仕入:${item.cost}円<br>
+販売:${item.price}円<br>
+在庫:<span id="stock${index}">${item.stock}</span><br>
+<button onclick="buy(${index})">仕入れる</button>
+</div>
+`;
+});
+
+}
+
+function update(){
+
+document.getElementById("money").textContent=money;
+document.getElementById("profit").textContent=profit;
+document.getElementById("day").textContent=day;
+document.getElementById("level").textContent=level;
+
+products.forEach((item,index)=>{
+let stock=document.getElementById("stock"+index);
+if(stock) stock.textContent=item.stock;
+});
+
+checkLevel();
+}
+
+function log(text){
+
+const area=document.getElementById("log");
+
+area.innerHTML += text+"<br>";
+area.scrollTop=area.scrollHeight;
+}
+
+function buy(index){
+
+const item=products[index];
+
+if(money < item.cost){
+
+alert("お金が足りません");
+return;
+}
+
+money-=item.cost;
+item.stock++;
+
+log("📦 "+item.name+"を仕入れました");
+
+update();
+}
+
+function checkLevel(){
+
+let newLevel=1;
+
+if(profit>=1000) newLevel=2;
+if(profit>=3000) newLevel=3;
+if(profit>=6000) newLevel=4;
+if(profit>=10000) newLevel=5;
+
+if(newLevel>level){
+
+level=newLevel;
+
+log("🎉 レベルアップ！ レベル"+level);
+}
+}
+
+function openShop(){
+
+if(day>30){
+
+alert("ゲーム終了です");
+return;
+}
+
+log("<hr>");
+log("📅 "+day+"日目の営業開始");
+
+let customers=Math.floor(Math.random()*5)+5+level;
+
+const event=Math.floor(Math.random()*5);
+
+switch(event){
+
+case 0:
+customers+=5;
+log("☀ 晴天！来客アップ");
+break;
+
+case 1:
+customers=Math.max(1,customers-3);
+log("☔ 雨で来客ダウン");
+break;
+
+case 2:
+log("🎉 セール開催");
+break;
+
+case 3:
+let damaged=Math.floor(Math.random()*products.length);
+
+if(products[damaged].stock>0){
+
+products[damaged].stock--;
+log("⚠ "+products[damaged].name+"が破損");
+}
+break;
+
+case 4:
+money+=300;
+log("🎁 常連客から300円の差し入れ");
+break;
+}
+
+for(let i=0;i<customers;i++){
+
+let choice=Math.floor(Math.random()*products.length);
+
+let item=products[choice];
+
+if(item.stock>0){
+
+item.stock--;
+
+let sale=item.price;
+
+if(event===2){
+
+sale=Math.floor(sale*1.5);
+}
+
+money+=sale;
+
+profit+=(sale-item.cost);
+
+}else{
+
+}
+}
+
+log("👥 来客数："+customers+"人");
+log("💰 現在利益："+profit+"円");
+
+day++;
+
+update();
+
+if(day>30){
+
+gameEnd();
+}
+}
+
+function gameEnd(){
+
+let rank="見習い店長";
+
+if(profit>=3000) rank="店長";
+if(profit>=6000) rank="人気店店長";
+if(profit>=10000) rank="スーパー店長";
+if(profit>=15000) rank="伝説の経営者";
+
+log("<hr>");
+log("🏆 30日間終了");
+log("最終利益："+profit+"円");
+log("称号："+rank);
+
+alert(
+"ゲーム終了！\n\n"+
+"利益："+profit+"円\n"+
+"称号："+rank
+);
+}
+
+renderProducts();
+update();
+
+</script>
+
+<p style="font-size:12px;color:#666;text-align:center;">
+※学習用サンプルゲームです。実際の店舗経営とは異なります。
+</p>
+
+</body>
+</html>
